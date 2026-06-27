@@ -1,0 +1,70 @@
+launch 2 instances 24.04
+attach role administrator access, same vpc, same region
+
+(both)
+sudo apt update -y 
+
+sudo apt install unzip -y 
+
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip 
+
+unzip awscliv2.zip 
+
+sudo ./aws/install 
+
+sudo apt install -y wget gnupg software-properties-common
+
+wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?<=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+sudo apt update && sudo apt install terraform
+
+(machine1)
+mkdir backend
+nano provider.tf
+nano vpc.tf
+cd backend
+nano s3.tf
+cd ..
+nano backend.tf
+cd backend
+terraform init 
+terraform plan 
+terraform apply --auto-approve 
+
+in console check bucket, dynamodb
+cd .. 
+
+terraform init -reconfigure
+aws s3 ls 
+
+(machine2)
+nano provider.tf
+nano vpc.tf
+nano backend.tf
+
+cd /home/ubuntu 
+terraform init -reconfigure 
+
+(machine1)
+terraform plan 
+
+terraform apply 
+ (wait dont type yes.)
+
+(machine2)
+terraform apply
+ 
+EXPECTED OUTPUT 
+
+Error acquiring the state lock
+
+aws dynamodb scan --table-name shivani-tf-lock-table --region ap-south-1
+ 
+terraform destroy --auto-approve 
+
+
+
+ 
+
+
+ 

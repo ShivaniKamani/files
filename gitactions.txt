@@ -1,0 +1,77 @@
+22.04
+ssh keygen
+deploy
+clone eb
+cd eb
+rm -rf .git
+git init
+git add .
+remote origin
+git add .
+git push
+
+go to repo actions
+set up workflow
+
+
+name: Build and Deploy to Tomcat 9
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+jobs:
+  build-and-deploy:
+    runs-on: [self-hosted, dev]
+    env:
+      WAR_NAME: "ROOT.war"
+      TOMCAT_WEBAPPS: "/var/lib/tomcat9/webapps"
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      - name: Update packages
+        run: sudo apt update
+      - name: Make build.sh executable
+        run: sudo chmod +x build.sh
+      - name: Remove existing ROOT.war
+        run: rm -rf ROOT.war
+      - name: Install Java 8
+        run: sudo apt install -y openjdk-8-jdk
+      - name: Run build script
+        run: ./build.sh
+      - name: Install Java 11
+        run: sudo apt install -y openjdk-11-jdk
+      - name: Install Tomcat
+        run: sudo apt install -y tomcat9 tomcat9-admin
+      - name: Restart Tomcat before deployment
+        run: sudo systemctl restart tomcat9
+      - name: Deploy WAR to Tomcat
+        run: |
+          sudo rm -rf "$TOMCAT_WEBAPPS"/*
+          sudo cp "$WAR_NAME" "$TOMCAT_WEBAPPS/"
+      - name: Restart Tomcat after deployment
+        run: sudo systemctl restart tomcat9
+
+git pull origin master --rebase
+
+
+root@ip-10-0-0-74:/home/ubuntu/eb-tomcat-snakes# mkdir .github
+root@ip-10-0-0-74:/home/ubuntu/eb-tomcat-snakes# cd .github
+root@ip-10-0-0-74:/home/ubuntu/eb-tomcat-snakes/.github# mkdir workflows
+root@ip-10-0-0-74:/home/ubuntu/eb-tomcat-snakes/.github# cd workflows
+root@ip-10-0-0-74:/home/ubuntu/eb-tomcat-snakes/.github/workflows# nano workflow.yml
+root@ip-10-0-0-74:/home/ubuntu/eb-tomcat-snakes/.github/workflows# cd ..
+root@ip-10-0-0-74:/home/ubuntu/eb-tomcat-snakes/.github# cd ..
+root@ip-10-0-0-74:/home/ubuntu/eb-tomcat-snakes# git staus
+
+git add . workflow
+git pull origin master --rebase
+
+exit
+
+runners
+cp lines
+dev
+dev
+./run.sh
+
+
